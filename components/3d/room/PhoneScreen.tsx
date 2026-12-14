@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import type { Profile } from "@/content/types";
 import ContactApp, { PHONE_PX_HEIGHT, PHONE_PX_WIDTH } from "@/components/sections/ContactApp";
-import { initialsOf } from "@/components/WorldContentProvider";
+import { initialsOf } from "@/lib/initials";
 import { useWorldStore } from "@/lib/store";
 import ScreenHtml from "../ScreenHtml";
 import { fitText, pageFont, useCanvasTexture } from "../useCanvasTexture";

@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Achievement, Education, Experience, Profile } from "@/content/types";
 import { cn } from "@/lib/utils";
-import { initialsOf } from "@/components/WorldContentProvider";
+import { initialsOf } from "@/lib/initials";
 
 /** Layout size: matches the 2.0 × 1.3 m board (500 px per metre). */
 export const NOTES_PX_WIDTH = 1000;

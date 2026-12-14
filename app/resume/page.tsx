@@ -21,6 +21,19 @@ export const metadata: Metadata = {
   title: "Resume",
   description: `${profile.name}, ${profile.role}. ${profile.tagline}`,
   alternates: { canonical: "/resume" },
+  openGraph: {
+    title: `Resume | ${profile.name}`,
+    description: `${profile.name}, ${profile.role}. ${profile.tagline}`,
+    url: "/resume",
+    siteName: profile.name,
+    type: "profile",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Resume | ${profile.name}`,
+    description: `${profile.name}, ${profile.role}. ${profile.tagline}`,
+  },
 };
 
 export default function ResumePage() {

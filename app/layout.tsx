@@ -22,13 +22,29 @@ const caveat = Caveat({
   subsets: ["latin"],
 });
 
+const profile = getProfile();
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: "Devansh Sharma | Full Stack AI Engineer",
     template: "%s | Devansh Sharma",
   },
-  description: getProfile().tagline,
+  description: profile.tagline,
+  applicationName: profile.name,
+  openGraph: {
+    title: `${profile.name} | ${profile.role}`,
+    description: profile.tagline,
+    url: "/",
+    siteName: profile.name,
+    type: "website",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${profile.name} | ${profile.role}`,
+    description: profile.tagline,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

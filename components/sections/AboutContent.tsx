@@ -14,7 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
-import { initialsOf } from "@/components/WorldContentProvider";
+import { initialsOf } from "@/lib/initials";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import ExperienceLoader from "@/components/3d/ExperienceLoader";
 import BackToRoom from "@/components/overlay/BackToRoom";
 import FirstVisitHint from "@/components/overlay/FirstVisitHint";
@@ -19,6 +20,10 @@ import {
   getProfile,
   getSkills,
 } from "@/lib/content";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   // Read on the server and passed down, so client components don't bundle the content layer.

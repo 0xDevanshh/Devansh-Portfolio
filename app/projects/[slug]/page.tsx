@@ -30,7 +30,14 @@ export async function generateMetadata({
     openGraph: {
       title: project.title,
       description: project.summary,
+      url: `/projects/${project.slug}`,
       type: "article",
+      locale: "en_IN",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: project.title,
+      description: project.summary,
     },
   };
 }

@@ -1,6 +1,6 @@
 import type { Profile } from "@/content/types";
 import { Badge } from "@/components/ui/badge";
-import { initialsOf } from "@/components/WorldContentProvider";
+import { initialsOf } from "@/lib/initials";
 import ContactActions from "./ContactActions";
 
 /** Layout size of the phone screen (about 390×844 scaled to the 0.074 × 0.155 m glass). */
