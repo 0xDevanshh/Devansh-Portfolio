@@ -18,6 +18,8 @@ export default function KeyboardNav() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
       if (isTyping(event.target)) return;
+      // Let dialogs (e.g. "Read more") handle their own keys, including Esc.
+      if (event.target instanceof Element && event.target.closest('[role="dialog"]')) return;
 
       const { currentView, setView, hasEntered } = useWorldStore.getState();
       if (!hasEntered) return;

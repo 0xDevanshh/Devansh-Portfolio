@@ -40,6 +40,13 @@ interface WorldState {
   hasEntered: boolean;
   enter: () => void;
 
+  /** Index of the project shown in the projects app (monitor or panel). */
+  selectedProject: number;
+  setSelectedProject: (index: number) => void;
+  /** Skill group highlighted on the shelf and in the panel (two-way hover). */
+  highlightedSkillGroup: string | null;
+  setHighlightedSkillGroup: (name: string | null) => void;
+
   tour: TourState;
   startTour: () => void;
   nextTourStep: () => void;
@@ -55,7 +62,7 @@ export const useWorldStore = create<WorldState>()((set) => ({
       if (state.currentView === view) return state;
       // Any navigation that isn't the tour itself ends the tour.
       const tour = source !== "tour" && state.tour.active ? IDLE_TOUR : state.tour;
-      return { currentView: view, hoveredObject: null, tour };
+      return { currentView: view, hoveredObject: null, highlightedSkillGroup: null, tour };
     }),
   hoveredObject: null,
   setHovered: (view) => set({ hoveredObject: view }),
@@ -68,6 +75,11 @@ export const useWorldStore = create<WorldState>()((set) => ({
   setLoad: (load) => set({ load }),
   hasEntered: false,
   enter: () => set({ hasEntered: true }),
+
+  selectedProject: 0,
+  setSelectedProject: (index) => set({ selectedProject: index }),
+  highlightedSkillGroup: null,
+  setHighlightedSkillGroup: (name) => set({ highlightedSkillGroup: name }),
 
   tour: IDLE_TOUR,
   startTour: () =>

@@ -20,7 +20,7 @@ export default function Lights() {
 
       {/* Soft cyan spill from the monitor onto the desk and back wall */}
       <pointLight
-        position={[0.9, 1.2, -2.4]}
+        position={[0.9, 1.25, -2.4]}
         color={PALETTE.cyan}
         intensity={0.9}
         distance={2.4}

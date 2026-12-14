@@ -66,7 +66,14 @@ const ROOM_POINTS: Vec3[] = [
   [-3.1, 3, 3],
 ];
 
-/** Sections that will get a content panel (right on desktop, bottom on mobile). */
+/**
+ * Projects render on the monitor only when it will be big enough to read;
+ * otherwise the monitor shows a preview and the projects app opens in the panel.
+ */
+export const projectsOnMonitor = (viewport: Viewport) =>
+  viewport.width >= 1024 && viewport.height >= 640;
+
+/** Sections with a content panel (right on desktop, bottom sheet on mobile). */
 const panelInsets = (viewport: Viewport): Insets =>
   isDesktop(viewport)
     ? { top: 96, right: viewport.width * 0.4, bottom: DOCK, left: viewport.width * 0.05 }
@@ -102,16 +109,16 @@ export const VIEWS: readonly ViewConfig[] = [
     label: "Projects",
     shortcut: "1",
     object: "desk",
-    // The monitor bezel.
-    points: boxCorners([0.23, 0.92, -2.75], [1.57, 1.48, -2.71]),
+    // The monitor bezel (16:9).
+    points: boxCorners([0.23, 0.86, -2.75], [1.57, 1.64, -2.71]),
     azimuth: 0,
     polar: 87,
     insets: (viewport) =>
-      isDesktop(viewport)
-        ? { top: 96, right: viewport.width * 0.06, bottom: DOCK, left: viewport.width * 0.06 }
-        : { top: 112, right: viewport.width * 0.04, bottom: DOCK + 10, left: viewport.width * 0.04 },
+      projectsOnMonitor(viewport)
+        ? { top: 72, right: viewport.width * 0.05, bottom: DOCK - 10, left: viewport.width * 0.05 }
+        : panelInsets(viewport),
     hint: "My 3 best projects. Each has a live demo and a case study.",
-    hotspot: { position: [0.9, 1.62, -2.73], side: "top" },
+    hotspot: { position: [0.9, 1.76, -2.73], side: "top" },
   },
   {
     id: "skills",
@@ -130,22 +137,24 @@ export const VIEWS: readonly ViewConfig[] = [
     label: "About",
     shortcut: "3",
     object: "corkboard",
-    points: boxCorners([-2.99, 1.21, 0.21], [-2.93, 2.19, 1.59]),
+    // The enlarged corkboard (2.0 × 1.3 m, frame included).
+    points: boxCorners([-2.99, 1.01, 0.06], [-2.93, 2.39, 2.14]),
     azimuth: 90,
     polar: 88,
     insets: panelInsets,
     hint: "Who I am, how I work, and what I'm doing now.",
-    hotspot: { position: [-2.95, 2.34, 0.9], side: "top" },
+    hotspot: { position: [-2.95, 2.52, 1.1], side: "top" },
   },
   {
     id: "contact",
     label: "Contact",
     shortcut: "4",
     object: "phone",
-    // Phone, dock, and a little desk around them for context.
-    points: boxCorners([1.5, 0.74, -2.5], [1.9, 1.02, -2.3]),
+    // The phone's glass (with a small margin), so its contact app is as large as possible.
+    points: boxCorners([1.66, 0.78, -2.45], [1.75, 0.95, -2.4]),
     azimuth: -20,
-    polar: 74,
+    // Roughly perpendicular to the screen, which leans back ~13°.
+    polar: 77,
     insets: panelInsets,
     hint: "The fastest ways to reach me.",
     hotspot: { position: [1.74, 1.02, -2.4], side: "right" },

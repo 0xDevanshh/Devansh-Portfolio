@@ -49,7 +49,7 @@ export default function TourBar() {
   return (
     <div
       role="status"
-      className="absolute bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.5rem)] left-1/2 z-10 w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl bg-background/60 p-2.5 shadow-2xl ring-1 ring-white/10 backdrop-blur-xl"
+      className="absolute max-md:bottom-[calc(45dvh+0.5rem)] md:bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.5rem)] left-1/2 z-10 w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl bg-background/60 p-2.5 shadow-2xl ring-1 ring-white/10 backdrop-blur-xl"
     >
       <div className="flex items-center gap-2">
         <p className="min-w-0 flex-1 truncate text-sm">

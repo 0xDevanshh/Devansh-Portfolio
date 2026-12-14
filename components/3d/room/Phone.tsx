@@ -1,8 +1,20 @@
+import type { ReactNode } from "react";
 import { RoundedBox } from "@react-three/drei";
 import { PALETTE } from "./palette";
 
-/** Smartphone standing on a small dock, screen facing +z. Local origin: bottom of dock. */
-export default function Phone(props: {
+/** The phone's glass, in world units. */
+export const PHONE_SCREEN_WIDTH = 0.074;
+export const PHONE_SCREEN_HEIGHT = 0.155;
+
+/**
+ * Smartphone standing on a small dock, screen facing +z. Local origin: bottom of dock.
+ * `screen` is drawn on the glass, centred (facing +z).
+ */
+export default function Phone({
+  screen,
+  ...props
+}: {
+  screen?: ReactNode;
   position?: [number, number, number];
   rotation?: [number, number, number];
 }) {
@@ -30,22 +42,7 @@ export default function Phone(props: {
           <meshStandardMaterial color={PALETTE.black} roughness={0.3} metalness={0.4} />
         </RoundedBox>
         {/* Screen */}
-        <mesh position={[0, 0.085, 0.0065]}>
-          <planeGeometry args={[0.074, 0.155]} />
-          <meshStandardMaterial
-            color="#0a1626"
-            emissive="#8fd3ff"
-            emissiveIntensity={0.8}
-            toneMapped={false}
-          />
-        </mesh>
-        {/* Notification bubbles */}
-        {[0.12, 0.095].map((y, i) => (
-          <mesh key={y} position={[-0.006 + i * 0.008, y, 0.0068]}>
-            <planeGeometry args={[0.05, 0.016]} />
-            <meshBasicMaterial color="#e9f6ff" toneMapped={false} />
-          </mesh>
-        ))}
+        <group position={[0, 0.085, 0.0065]}>{screen}</group>
       </group>
     </group>
   );

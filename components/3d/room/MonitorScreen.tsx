@@ -1,81 +1,133 @@
-const W = 1.28;
-const H = 0.5;
-const Z = 0.0005;
+"use client";
 
-/** Dim, muted syntax colours (a dark code-editor theme). */
-const SYNTAX = ["#8b7fd6", "#4fb3c8", "#c9a25a", "#6fa86f", "#9aa4b8"];
+import { useCallback } from "react";
+import { useThree } from "@react-three/fiber";
+import type { Project } from "@/content/types";
+import ProjectsApp from "@/components/sections/ProjectsApp";
+import { useWorldStore } from "@/lib/store";
+import { projectsOnMonitor } from "@/lib/views";
+import ScreenHtml from "../ScreenHtml";
+import { fitText, pageFont, useCanvasTexture } from "../useCanvasTexture";
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from "./Desk";
 
-// [indent, width, colour index] per code line.
-const LINES: [number, number, number][] = [
-  [0, 0.22, 0],
-  [1, 0.34, 4],
-  [1, 0.18, 1],
-  [2, 0.4, 2],
-  [2, 0.26, 3],
-  [1, 0.12, 4],
-  [0, 0.08, 0],
-  [0, 0.3, 1],
-  [1, 0.36, 2],
-];
+/** CSS layout size of the live projects app (16:9, matches the screen). */
+const PX_WIDTH = 1024;
+const PX_HEIGHT = 576;
+/** Canvas resolution of the static preview, relative to the CSS layout. */
+const PREVIEW_SCALE = 1.5;
+const CYAN = "#38e1ff";
+
+function roundedRect(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+) {
+  context.beginPath();
+  context.roundRect(x, y, width, height, radius);
+  context.fill();
+}
 
 /**
- * A dark screen with a subtle code-editor preview (sidebar, tabs, code lines).
- * Low emissive so it reads as a lit display, not a blown-out block.
- * Local origin: screen centre, facing +z.
+ * The monitor's screen. Always shows a static preview of the projects app
+ * (a CanvasTexture: real 3D, so it is occluded properly in the home view).
+ * In the projects view on large screens, the live, clickable app is mounted on top.
  */
-export default function MonitorScreen(props: { position?: [number, number, number] }) {
-  const left = -W / 2;
-  const top = H / 2;
+export default function MonitorScreen({ projects }: { projects: readonly Project[] }) {
+  const viewport = useThree((state) => state.size);
+  const live = useWorldStore((state) => state.currentView === "projects") && projectsOnMonitor(viewport);
+
+  const draw = useCallback(
+    (context: CanvasRenderingContext2D, width: number, height: number) => {
+      const s = PREVIEW_SCALE;
+      const family = pageFont();
+      context.fillStyle = "#0b1220";
+      context.fillRect(0, 0, width, height);
+
+      // Title bar
+      context.fillStyle = "#0f1828";
+      context.fillRect(0, 0, width, 36 * s);
+      ["#ff5f57", "#febc2e", "#28c840"].forEach((color, i) => {
+        context.fillStyle = color;
+        context.beginPath();
+        context.arc((20 + i * 18) * s, 18 * s, 5 * s, 0, Math.PI * 2);
+        context.fill();
+      });
+      context.fillStyle = "#7b8aa8";
+      context.font = `500 ${13 * s}px ${family}`;
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText("projects", width / 2, 18 * s);
+      context.textAlign = "left";
+
+      // Sidebar
+      const sidebar = 280 * s;
+      context.fillStyle = "#0e1626";
+      context.fillRect(0, 36 * s, sidebar, height - 36 * s);
+      projects.forEach((project, i) => {
+        const y = (60 + i * 74) * s;
+        if (i === 0) {
+          context.fillStyle = "rgba(56, 225, 255, 0.12)";
+          roundedRect(context, 12 * s, y, sidebar - 24 * s, 62 * s, 10 * s);
+          context.fillStyle = CYAN;
+          context.fillRect(12 * s, y + 12 * s, 3 * s, 38 * s);
+        }
+        context.fillStyle = i === 0 ? "#e8f7ff" : "#aab6cc";
+        fitText(context, project.title, sidebar - 64 * s, 17 * s, 600, family);
+        context.fillText(project.title, 30 * s, y + 22 * s);
+        context.fillStyle = i === 0 ? CYAN : "#6c7a96";
+        fitText(context, project.heroMetric, sidebar - 64 * s, 14 * s, 500, family);
+        context.fillText(project.heroMetric, 30 * s, y + 44 * s);
+      });
+
+      // Detail: "AgentMesh · F1 0.889"
+      const featured = projects[0];
+      if (!featured) return;
+      const left = sidebar + 48 * s;
+      const maxWidth = width - left - 48 * s;
+      context.fillStyle = "#6c7a96";
+      context.font = `600 ${13 * s}px ${family}`;
+      context.fillText("FEATURED PROJECT", left, 110 * s);
+      context.fillStyle = "#f2f7ff";
+      fitText(context, featured.title, maxWidth, 56 * s, 700, family);
+      context.fillText(featured.title, left, 170 * s);
+      context.fillStyle = CYAN;
+      fitText(context, featured.heroMetric, maxWidth, 72 * s, 700, family);
+      context.fillText(featured.heroMetric, left, 260 * s);
+      // Placeholder text lines and badges
+      context.fillStyle = "#1d2a40";
+      [0.92, 0.8, 0.6].forEach((fraction, i) => {
+        roundedRect(context, left, (320 + i * 24) * s, maxWidth * fraction, 10 * s, 5 * s);
+      });
+      [90, 120, 76, 104].forEach((badge, i, all) => {
+        const x = left + all.slice(0, i).reduce((sum, w) => sum + (w + 10) * s, 0);
+        context.fillStyle = "rgba(56, 225, 255, 0.14)";
+        roundedRect(context, x, 420 * s, badge * s, 24 * s, 12 * s);
+      });
+    },
+    [projects],
+  );
+
+  const texture = useCanvasTexture(PX_WIDTH * PREVIEW_SCALE, PX_HEIGHT * PREVIEW_SCALE, draw);
 
   return (
-    <group {...props}>
-      {/* Screen base */}
+    <>
       <mesh>
-        <planeGeometry args={[W, H]} />
-        <meshStandardMaterial
-          color="#0b1220"
-          emissive="#38e1ff"
-          emissiveIntensity={0.12}
-          roughness={0.3}
-        />
+        <planeGeometry args={[SCREEN_WIDTH, SCREEN_HEIGHT]} />
+        <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>
-      {/* Sidebar */}
-      <mesh position={[left + 0.09, -0.02, Z]}>
-        <planeGeometry args={[0.18, H - 0.04]} />
-        <meshBasicMaterial color="#111a2c" />
-      </mesh>
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <mesh key={i} position={[left + 0.08, top - 0.08 - i * 0.045, Z * 2]}>
-          <planeGeometry args={[0.11 - (i % 3) * 0.02, 0.012]} />
-          <meshBasicMaterial color="#3d4a63" />
-        </mesh>
-      ))}
-      {/* Tab strip */}
-      <mesh position={[0.09, top - 0.02, Z]}>
-        <planeGeometry args={[W - 0.18, 0.04]} />
-        <meshBasicMaterial color="#0f1828" />
-      </mesh>
-      {[0, 1].map((i) => (
-        <mesh key={i} position={[left + 0.25 + i * 0.16, top - 0.02, Z * 2]}>
-          <planeGeometry args={[0.14, 0.03]} />
-          <meshBasicMaterial color={i === 0 ? "#1b2840" : "#131d30"} />
-        </mesh>
-      ))}
-      {/* Code lines */}
-      {LINES.map(([indent, width, color], i) => (
-        <mesh
-          key={i}
-          position={[left + 0.24 + indent * 0.04 + width / 2, top - 0.085 - i * 0.04, Z * 2]}
+      {live && (
+        <ScreenHtml
+          pxWidth={PX_WIDTH}
+          pxHeight={PX_HEIGHT}
+          worldWidth={SCREEN_WIDTH}
+          position={[0, 0, 0.002]}
         >
-          <planeGeometry args={[width, 0.014]} />
-          <meshBasicMaterial color={SYNTAX[color]} transparent opacity={0.45} />
-        </mesh>
-      ))}
-      {/* Cursor */}
-      <mesh position={[left + 0.24 + 0.36 + 0.06, top - 0.085 - 8 * 0.04, Z * 2]}>
-        <planeGeometry args={[0.006, 0.022]} />
-        <meshBasicMaterial color="#c9f6ff" transparent opacity={0.6} />
-      </mesh>
-    </group>
+          <ProjectsApp projects={projects} variant="monitor" />
+        </ScreenHtml>
+      )}
+    </>
   );
 }

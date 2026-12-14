@@ -1,5 +1,5 @@
+import type { ReactNode } from "react";
 import { RoundedBox } from "@react-three/drei";
-import MonitorScreen from "./MonitorScreen";
 import { PALETTE } from "./palette";
 
 const WIDTH = 1.8;
@@ -7,11 +7,22 @@ const DEPTH = 0.8;
 export const DESK_HEIGHT = 0.75;
 const TOP = 0.05;
 
+/** The monitor's 16:9 screen, in world units. */
+export const SCREEN_WIDTH = 1.28;
+export const SCREEN_HEIGHT = 0.72;
+
 /**
- * Gaming desk with a wide monitor, keyboard, mouse and headset.
+ * Gaming desk with a 16:9 monitor, keyboard, mouse and headset.
+ * `screen` is drawn on the monitor, centred on its glass (facing +z).
  * Local origin: floor level, centre of the desk.
  */
-export default function Desk(props: { position?: [number, number, number] }) {
+export default function Desk({
+  screen,
+  ...props
+}: {
+  position?: [number, number, number];
+  screen?: ReactNode;
+}) {
   const legX = WIDTH / 2 - 0.08;
   const legZ = DEPTH / 2 - 0.08;
 
@@ -51,7 +62,7 @@ export default function Desk(props: { position?: [number, number, number] }) {
         <meshStandardMaterial color="#1c2030" roughness={1} />
       </RoundedBox>
 
-      <Monitor position={[0, DESK_HEIGHT, -0.18]} />
+      <Monitor position={[0, DESK_HEIGHT, -0.18]} screen={screen} />
       <Keyboard position={[-0.05, DESK_HEIGHT + 0.012, 0.18]} />
       <Mouse position={[0.48, DESK_HEIGHT + 0.012, 0.2]} />
       {/* Kept left of the sight lines to the monitor's corner. */}
@@ -60,29 +71,30 @@ export default function Desk(props: { position?: [number, number, number] }) {
   );
 }
 
-function Monitor(props: { position: [number, number, number] }) {
+function Monitor({ screen, position }: { position: [number, number, number]; screen?: ReactNode }) {
+  const centerY = 0.5;
   return (
-    <group {...props}>
+    <group position={position}>
       {/* Stand */}
       <mesh position={[0, 0.01, 0]} castShadow>
         <cylinderGeometry args={[0.14, 0.16, 0.02, 24]} />
         <meshStandardMaterial color={PALETTE.charcoal} metalness={0.3} roughness={0.5} />
       </mesh>
-      <mesh position={[0, 0.2, -0.03]} castShadow>
-        <boxGeometry args={[0.05, 0.38, 0.03]} />
+      <mesh position={[0, 0.22, -0.03]} castShadow>
+        <boxGeometry args={[0.05, 0.42, 0.03]} />
         <meshStandardMaterial color={PALETTE.charcoal} metalness={0.3} roughness={0.5} />
       </mesh>
       {/* Bezel */}
       <RoundedBox
-        args={[1.34, 0.56, 0.04]}
+        args={[SCREEN_WIDTH + 0.06, SCREEN_HEIGHT + 0.06, 0.04]}
         radius={0.015}
         smoothness={3}
-        position={[0, 0.45, 0]}
+        position={[0, centerY, 0]}
         castShadow
       >
         <meshStandardMaterial color={PALETTE.black} roughness={0.4} />
       </RoundedBox>
-      <MonitorScreen position={[0, 0.45, 0.021]} />
+      <group position={[0, centerY, 0.021]}>{screen}</group>
     </group>
   );
 }
