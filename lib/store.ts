@@ -47,6 +47,10 @@ interface WorldState {
   highlightedSkillGroup: string | null;
   setHighlightedSkillGroup: (name: string | null) => void;
 
+  /** Snap point of the mobile section sheet (vaul): 0.4 = peek, 0.85 = full. */
+  sheetSnap: number | string | null;
+  setSheetSnap: (snap: number | string | null) => void;
+
   tour: TourState;
   startTour: () => void;
   nextTourStep: () => void;
@@ -80,6 +84,9 @@ export const useWorldStore = create<WorldState>()((set) => ({
   setSelectedProject: (index) => set({ selectedProject: index }),
   highlightedSkillGroup: null,
   setHighlightedSkillGroup: (name) => set({ highlightedSkillGroup: name }),
+
+  sheetSnap: null,
+  setSheetSnap: (snap) => set({ sheetSnap: snap }),
 
   tour: IDLE_TOUR,
   startTour: () =>

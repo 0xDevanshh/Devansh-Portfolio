@@ -43,29 +43,34 @@ function CaseStudyLink({ variant, href, children }: { variant: Variant; href: st
 
 function ProjectDetail({ project, variant }: { project: Project; variant: Variant }) {
   const monitor = variant === "monitor";
+  const buttonSize = monitor ? "lg" : "sm";
+  const buttonText = monitor ? "h-10 px-3.5 text-base" : undefined;
   return (
-    <article className={cn("flex flex-col", monitor ? "gap-5 p-8 pr-10" : "gap-4 pt-4")}>
+    <article className={cn("flex flex-col", monitor ? "gap-5 p-7 pr-9" : "gap-4 pt-4")}>
       <header className="flex flex-col gap-1.5">
-        <p className="text-xs font-medium tracking-widest text-cyan-300/70 uppercase">
+        <p className={cn("font-medium tracking-widest text-cyan-300/70 uppercase", monitor ? "text-sm" : "text-xs")}>
           {project.year} · {project.role}
         </p>
-        <h3 className={cn("font-semibold tracking-tight text-white", monitor ? "text-3xl" : "text-xl")}>
+        <h3 className={cn("font-semibold tracking-tight text-white", monitor ? "text-[34px] leading-tight" : "text-xl")}>
           {project.title}
         </h3>
-        <p className={cn("leading-relaxed text-slate-300", monitor ? "text-[15px]" : "text-sm")}>
+        <p className={cn("leading-relaxed text-slate-300", monitor ? "text-base" : "text-sm")}>
           {project.summary}
         </p>
       </header>
 
       <div className="rounded-xl bg-cyan-400/8 px-4 py-3 ring-1 ring-cyan-300/20">
-        <p className="text-[11px] font-medium tracking-widest text-cyan-200/70 uppercase">Headline result</p>
-        <p className={cn("font-bold tracking-tight text-cyan-300", monitor ? "text-4xl" : "text-3xl")}>
+        <p className={cn("font-medium tracking-widest text-cyan-200/70 uppercase", monitor ? "text-[13px]" : "text-[11px]")}>
+          Headline result
+        </p>
+        <p className={cn("font-bold tracking-tight text-cyan-300", monitor ? "text-[44px] leading-tight" : "text-3xl")}>
           {project.heroMetric}
         </p>
       </div>
 
-      <ul className={cn("flex flex-col gap-2 text-slate-300", monitor ? "text-[15px]" : "text-sm")}>
-        {project.highlights.slice(0, 3).map((highlight) => (
+      <ul className={cn("flex flex-col gap-2 text-slate-300", monitor ? "text-base" : "text-sm")}>
+        {/* The monitor shows the top 2 (the case study has the rest). */}
+        {project.highlights.slice(0, monitor ? 2 : 3).map((highlight) => (
           <li key={highlight} className="flex gap-2.5 leading-relaxed">
             <span className="mt-2 size-1.5 shrink-0 rounded-full bg-cyan-300" aria-hidden />
             <span className="min-w-0 break-words">{highlight}</span>
@@ -76,7 +81,10 @@ function ProjectDetail({ project, variant }: { project: Project; variant: Varian
       <ul className="flex flex-wrap gap-1.5" aria-label="Tech stack">
         {project.tech.map((tech) => (
           <li key={tech}>
-            <Badge variant="outline" className="border-cyan-300/25 bg-cyan-300/5 text-cyan-100">
+            <Badge
+              variant="outline"
+              className={cn("border-cyan-300/25 bg-cyan-300/5 text-cyan-100", monitor && "h-7 px-2.5 text-sm")}
+            >
               {tech}
             </Badge>
           </li>
@@ -85,7 +93,7 @@ function ProjectDetail({ project, variant }: { project: Project; variant: Varian
 
       <div className="flex flex-wrap gap-2">
         {project.links.live && (
-          <Button asChild size="sm" className="bg-cyan-400 text-slate-950 hover:bg-cyan-300">
+          <Button asChild size={buttonSize} className={cn("bg-cyan-400 text-slate-950 hover:bg-cyan-300", buttonText)}>
             <a href={project.links.live} target="_blank" rel="noreferrer">
               <ArrowUpRight aria-hidden />
               Live demo
@@ -94,7 +102,7 @@ function ProjectDetail({ project, variant }: { project: Project; variant: Varian
           </Button>
         )}
         {project.links.github && (
-          <Button asChild size="sm" variant="secondary">
+          <Button asChild size={buttonSize} variant="secondary" className={buttonText}>
             <a href={project.links.github} target="_blank" rel="noreferrer">
               <Code aria-hidden />
               GitHub
@@ -102,7 +110,7 @@ function ProjectDetail({ project, variant }: { project: Project; variant: Varian
             </a>
           </Button>
         )}
-        <Button asChild size="sm" variant="ghost" className="text-cyan-200 hover:text-cyan-100">
+        <Button asChild size={buttonSize} variant="ghost" className={cn("text-cyan-200 hover:text-cyan-100", buttonText)}>
           <CaseStudyLink variant={variant} href={`/projects/${project.slug}`}>
             <BookOpen aria-hidden />
             Read case study
@@ -173,8 +181,8 @@ export default function ProjectsApp({
         orientation="vertical"
         className="min-h-0 flex-1 gap-0"
       >
-        <div className="flex w-[280px] shrink-0 flex-col gap-3 bg-[#0e1626] p-3">
-          <p className="px-3 pt-2 text-[11px] font-medium tracking-widest text-slate-500 uppercase">
+        <div className="flex w-[260px] shrink-0 flex-col gap-3 bg-[#0e1626] p-3">
+          <p className="px-3 pt-2 text-[13px] font-medium tracking-widest text-slate-500 uppercase">
             Projects · ↑ ↓
           </p>
           <TabsList variant="line" className="w-full! gap-1.5 p-0" aria-label="Projects">
@@ -184,8 +192,8 @@ export default function ProjectsApp({
                 value={String(index)}
                 className="h-auto w-full flex-col items-start! gap-1 rounded-lg px-3.5 py-3 text-left whitespace-normal text-slate-400 hover:bg-white/5 data-active:bg-cyan-400/12! data-active:text-slate-50! after:bg-cyan-300!"
               >
-                <span className="text-[17px] font-semibold">{project.title}</span>
-                <span className="text-sm font-medium text-cyan-300/80">{project.heroMetric}</span>
+                <span className="text-[19px] font-semibold">{project.title}</span>
+                <span className="text-base font-medium text-cyan-300/80">{project.heroMetric}</span>
               </TabsTrigger>
             ))}
           </TabsList>

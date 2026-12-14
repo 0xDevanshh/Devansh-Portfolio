@@ -5,15 +5,18 @@ import { useThree } from "@react-three/fiber";
 import type { Project } from "@/content/types";
 import ProjectsApp from "@/components/sections/ProjectsApp";
 import { useWorldStore } from "@/lib/store";
-import { projectsOnMonitor } from "@/lib/views";
+import { MONITOR_PX_WIDTH, projectsOnMonitor } from "@/lib/views";
 import ScreenHtml from "../ScreenHtml";
 import { fitText, pageFont, useCanvasTexture } from "../useCanvasTexture";
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "./Desk";
 
-/** CSS layout size of the live projects app (16:9, matches the screen). */
+/** Layout of the static preview texture (drawn at PREVIEW_SCALE for sharpness). */
 const PX_WIDTH = 1024;
 const PX_HEIGHT = 576;
-/** Canvas resolution of the static preview, relative to the CSS layout. */
+/** CSS layout size of the live projects app (16:9, matches the screen; see lib/views.ts). */
+const APP_PX_WIDTH = MONITOR_PX_WIDTH;
+const APP_PX_HEIGHT = (MONITOR_PX_WIDTH * 9) / 16;
+/** Canvas resolution of the static preview, relative to its layout. */
 const PREVIEW_SCALE = 1.5;
 const CYAN = "#38e1ff";
 
@@ -120,8 +123,8 @@ export default function MonitorScreen({ projects }: { projects: readonly Project
       </mesh>
       {live && (
         <ScreenHtml
-          pxWidth={PX_WIDTH}
-          pxHeight={PX_HEIGHT}
+          pxWidth={APP_PX_WIDTH}
+          pxHeight={APP_PX_HEIGHT}
           worldWidth={SCREEN_WIDTH}
           position={[0, 0, 0.002]}
         >

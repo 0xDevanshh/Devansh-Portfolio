@@ -66,12 +66,43 @@ const ROOM_POINTS: Vec3[] = [
   [-3.1, 3, 3],
 ];
 
+/** The live projects app's CSS layout width and body text size (components/sections/ProjectsApp). */
+export const MONITOR_PX_WIDTH = 960;
+export const MONITOR_BODY_PX = 16;
+/** The monitor's screen glass in world units (components/3d/room/Desk.tsx). */
+const GLASS_WIDTH = 1.28;
+const GLASS_HEIGHT = 0.72;
+/** Smallest acceptable on-screen body text, in px. */
+const MIN_BODY_PX = 14;
+
+/** Insets when the projects app is on the monitor: the screen fills ~92% of the width. */
+const monitorInsets = (viewport: Viewport): Insets => ({
+  top: 56,
+  right: viewport.width * 0.04,
+  bottom: DOCK - 34,
+  left: viewport.width * 0.04,
+});
+
 /**
- * Projects render on the monitor only when it will be big enough to read;
- * otherwise the monitor shows a preview and the projects app opens in the panel.
+ * On-screen scale of the monitor app (1 = one CSS px per screen px). The view is almost
+ * head-on, so the glass is fitted into the free area like a flat rectangle; this matches
+ * the perspective fit in lib/framing.ts to within ~3%.
+ */
+export function monitorTextScale(viewport: Viewport): number {
+  const insets = monitorInsets(viewport);
+  const freeWidth = viewport.width - insets.left - insets.right;
+  const freeHeight = viewport.height - insets.top - insets.bottom;
+  const pxPerMetre = Math.min(freeWidth / GLASS_WIDTH, freeHeight / GLASS_HEIGHT);
+  return (pxPerMetre * GLASS_WIDTH) / MONITOR_PX_WIDTH;
+}
+
+/**
+ * Projects render on the monitor only when its body text would be at least 14px on
+ * screen (with a 3% safety margin); otherwise the monitor shows a static preview and
+ * the projects app opens in the side panel / bottom sheet.
  */
 export const projectsOnMonitor = (viewport: Viewport) =>
-  viewport.width >= 1024 && viewport.height >= 640;
+  MONITOR_BODY_PX * monitorTextScale(viewport) * 0.97 >= MIN_BODY_PX;
 
 /** Sections with a content panel (right on desktop, bottom sheet on mobile). */
 const panelInsets = (viewport: Viewport): Insets =>
@@ -109,14 +140,11 @@ export const VIEWS: readonly ViewConfig[] = [
     label: "Projects",
     shortcut: "1",
     object: "desk",
-    // The monitor bezel (16:9).
-    points: boxCorners([0.23, 0.86, -2.75], [1.57, 1.64, -2.71]),
+    // The monitor's screen glass (16:9), so the projects app is as large as possible.
+    points: boxCorners([0.26, 0.89, -2.709], [1.54, 1.61, -2.708]),
     azimuth: 0,
     polar: 87,
-    insets: (viewport) =>
-      projectsOnMonitor(viewport)
-        ? { top: 72, right: viewport.width * 0.05, bottom: DOCK - 10, left: viewport.width * 0.05 }
-        : panelInsets(viewport),
+    insets: (viewport) => (projectsOnMonitor(viewport) ? monitorInsets(viewport) : panelInsets(viewport)),
     hint: "My 3 best projects. Each has a live demo and a case study.",
     hotspot: { position: [0.9, 1.76, -2.73], side: "top" },
   },

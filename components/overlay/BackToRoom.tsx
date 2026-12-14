@@ -3,16 +3,20 @@
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useWorldStore } from "@/lib/store";
-import { getView, HOME_VIEW } from "@/lib/views";
+import { useViewportSize } from "@/lib/use-viewport-size";
+import { getView, HOME_VIEW, projectsOnMonitor } from "@/lib/views";
 
 /** Top-left "Back to room" button plus a one-line hint, shown only in section views. */
 export default function BackToRoom() {
   const currentView = useWorldStore((state) => state.currentView);
   const setView = useWorldStore((state) => state.setView);
+  const viewport = useViewportSize();
 
   if (currentView === HOME_VIEW) return null;
 
-  const { hint } = getView(currentView);
+  // On the monitor, the projects app reaches up to the top bar: the hint would cover it.
+  const monitorFull = currentView === "projects" && viewport !== null && projectsOnMonitor(viewport);
+  const hint = monitorFull ? undefined : getView(currentView).hint;
 
   return (
     <div className="absolute top-4 left-4 z-10 flex max-w-[min(18rem,calc(100%-7rem))] flex-col items-start gap-2">
