@@ -128,3 +128,50 @@
     @apply font-sans;
   }
 }
+/* Print: readable black-on-white resume, no interactive chrome. */
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  .dark {
+    --background: #fff;
+    --foreground: #000;
+    --card: #fff;
+    --card-foreground: #000;
+    --muted: #fff;
+    --muted-foreground: #333;
+    --secondary: #fff;
+    --secondary-foreground: #000;
+    --primary: #000;
+    --primary-foreground: #fff;
+    --border: #bbb;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  button,
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  * {
+    box-shadow: none !important;
+  }
+
+  .break-inside-avoid {
+    break-inside: avoid;
+  }
+
+  /* Show where links go on paper. */
+  main a[href^="http"]::after,
+  main a[href^="mailto:"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #333;
+  }
+}

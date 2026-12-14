@@ -1,13 +1,12 @@
 import ExperienceLoader from "@/components/3d/ExperienceLoader";
-import { Button } from "@/components/ui/button";
+import OverlayActions from "@/components/overlay/OverlayActions";
 
 export default function Home() {
+  // The 3D world is the only fullscreen, non-scrolling route.
   return (
-    <main className="relative h-dvh w-full">
+    <main className="relative h-dvh w-full overflow-hidden">
       <ExperienceLoader />
-      <Button className="absolute top-4 right-4 z-10" size="sm">
-        Quick view
-      </Button>
+      <OverlayActions />
     </main>
   );
 }
