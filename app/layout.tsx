@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { getProfile } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -17,11 +18,10 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Devansh | Portfolio",
-    template: "%s | Devansh",
+    default: "Devansh Sharma | Full Stack AI Engineer",
+    template: "%s | Devansh Sharma",
   },
-  description:
-    "Devansh's interactive 3D portfolio — projects, skills, and contact. (Placeholder description.)", // TODO
+  description: getProfile().tagline,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

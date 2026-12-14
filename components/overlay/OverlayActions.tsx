@@ -5,7 +5,7 @@ import { getProfile } from "@/lib/content";
 
 /** Always-visible buttons layered over the 3D canvas. */
 export default function OverlayActions() {
-  const { resumeUrl } = getProfile();
+  const { resumeUrl, resumeFileName } = getProfile();
 
   return (
     <div className="absolute top-4 right-4 z-10 flex gap-2">
@@ -16,7 +16,7 @@ export default function OverlayActions() {
         </Link>
       </Button>
       <Button asChild size="sm" variant="secondary">
-        <a href={resumeUrl} download>
+        <a href={resumeUrl} download={resumeFileName}>
           <Download aria-hidden />
           Download CV
         </a>

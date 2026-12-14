@@ -1,0 +1,29 @@
+## Problem
+
+ForgeAI is a full-stack AI engineering assistant that answers questions about any GitHub repo, **grounded in its code**. Answers that aren't grounded get caught and retried.
+
+## Approach
+
+- A **6-node LangGraph planner** routes each question to one of **4 specialist agents**.
+- An **LLM-as-judge reviewer** checks every answer and retries ungrounded ones, with a maximum of 3 attempts.
+- Repositories are parsed with **Tree-sitter** and embedded with **MiniLM** into a Qdrant vector index.
+
+## Architecture
+
+- **Agents:** LangGraph orchestration on the Claude API.
+- **Retrieval:** Qdrant vector store, fed by a Tree-sitter + MiniLM indexing pipeline.
+- **Services:** FastAPI and Express, in TypeScript, packaged with Docker.
+- **Frontend:** Next.js.
+
+## Evaluation & Results
+
+- Indexed a **12.9K-line, 197-file** repo into **545 Qdrant vectors** in **10.2 s**.
+- **85.7% file-level hit@5** on a 21-question, hand-labeled retrieval eval.
+- **15 ms** median retrieval latency.
+
+## What I'd do next
+
+These are future ideas, not built yet:
+
+- Extend the hand-labeled eval beyond 21 questions and across more repositories.
+- Measure answer quality end to end, not only retrieval.

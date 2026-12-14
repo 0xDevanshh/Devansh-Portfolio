@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AchievementsList from "@/components/resume/AchievementsList";
 import ExperienceTimeline from "@/components/resume/ExperienceTimeline";
 import ProjectCard from "@/components/resume/ProjectCard";
 import ResumeHeader from "@/components/resume/ResumeHeader";
@@ -6,6 +7,7 @@ import ResumeSection from "@/components/resume/ResumeSection";
 import SkillsSection from "@/components/resume/SkillsSection";
 import { Separator } from "@/components/ui/separator";
 import {
+  getAchievements,
   getEducation,
   getExperience,
   getFeaturedProjects,
@@ -17,7 +19,7 @@ const profile = getProfile();
 
 export const metadata: Metadata = {
   title: "Resume",
-  description: `${profile.name} — ${profile.role}. ${profile.tagline}`,
+  description: `${profile.name}, ${profile.role}. ${profile.tagline}`,
   alternates: { canonical: "/resume" },
 };
 
@@ -26,6 +28,7 @@ export default function ResumePage() {
   const projects = getFeaturedProjects();
   const skills = getSkills();
   const education = getEducation();
+  const achievements = getAchievements();
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-12 px-5 py-10 sm:px-8 sm:py-16 print:max-w-none print:gap-8 print:p-0">
@@ -34,7 +37,11 @@ export default function ResumePage() {
       <main className="flex flex-col gap-12 print:gap-8">
         <ResumeSection id="about" title="About">
           <p className="text-lg leading-8">{profile.tagline}</p>
-          <p className="leading-7 text-muted-foreground">{profile.bio}</p>
+          {profile.bio.map((paragraph) => (
+            <p key={paragraph} className="leading-7 text-muted-foreground">
+              {paragraph}
+            </p>
+          ))}
         </ResumeSection>
 
         <Separator />
@@ -80,6 +87,12 @@ export default function ResumePage() {
               </li>
             ))}
           </ul>
+        </ResumeSection>
+
+        <Separator />
+
+        <ResumeSection id="achievements" title="Achievements">
+          <AchievementsList items={achievements} />
         </ResumeSection>
       </main>
     </div>

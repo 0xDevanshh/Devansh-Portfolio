@@ -1,16 +1,39 @@
 import type { SkillGroup } from "./types";
 
-// TODO: adjust to your real skill set.
 export const skills: readonly SkillGroup[] = [
-  { name: "Languages", skills: ["TypeScript", "JavaScript", "Python", "SQL", "GLSL"] },
   {
-    name: "Frontend",
-    skills: ["React", "Next.js", "Tailwind CSS", "shadcn/ui", "Framer Motion"],
+    name: "AI / LLM Engineering",
+    skills: [
+      "AI Agents",
+      "Multi-Agent Systems",
+      "RAG",
+      "LangGraph",
+      "LangChain",
+      "Qdrant",
+      "pgvector",
+      "Embeddings",
+      "Claude API",
+      "SFT",
+      "RLHF",
+      "LLM Evaluation",
+      "LLM-as-Judge",
+      "LangSmith",
+      "LangFuse",
+      "Claude Code",
+    ],
   },
-  { name: "Backend", skills: ["Node.js", "PostgreSQL", "Redis", "REST", "GraphQL"] },
-  { name: "Tools", skills: ["Git", "Docker", "Vercel", "GitHub Actions", "Figma"] },
   {
-    name: "3D/Creative",
-    skills: ["Three.js", "React Three Fiber", "drei", "Blender", "WebGL"],
+    name: "Data Science & ML",
+    skills: ["NumPy", "Pandas", "scikit-learn", "Matplotlib", "PyTorch", "TensorFlow"],
+  },
+  { name: "Languages", skills: ["Python", "TypeScript", "JavaScript", "SQL", "Solidity"] },
+  {
+    name: "Backend",
+    skills: ["FastAPI", "Node.js", "Express.js", "REST APIs", "Redis", "Socket.IO"],
+  },
+  { name: "Frontend", skills: ["Next.js", "React", "Tailwind CSS", "shadcn/ui"] },
+  {
+    name: "Databases & DevOps",
+    skills: ["PostgreSQL", "MongoDB", "Prisma", "Docker", "Git", "GitHub Actions", "Vercel", "Render"],
   },
 ];

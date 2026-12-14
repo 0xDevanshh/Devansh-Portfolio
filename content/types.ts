@@ -1,6 +1,6 @@
 // Content types — the single source of truth for every page and the 3D world.
 
-export type SocialKind = "github" | "linkedin" | "x" | "email";
+export type SocialKind = "github" | "linkedin" | "email";
 
 export interface SocialLink {
   kind: SocialKind;
@@ -10,15 +10,20 @@ export interface SocialLink {
 
 export interface Profile {
   name: string;
+  shortName: string;
   handle: string;
   role: string;
+  specialties: string;
   tagline: string;
-  bio: string;
+  /** One string per paragraph. */
+  bio: readonly string[];
   location: string;
   email: string;
   availability: string;
   /** Public path of the downloadable CV (served from /public). */
   resumeUrl: string;
+  /** Filename the browser saves the CV as (the `download` attribute). */
+  resumeFileName: string;
   socials: readonly SocialLink[];
 }
 
@@ -36,10 +41,12 @@ export interface Project {
   year: number;
   tech: readonly string[];
   links: ProjectLinks;
-  /** Public path of the cover image (served from /public). */
-  cover: string;
+  /** Public path of the cover image. When missing, a generated gradient is shown. */
+  cover?: string;
   featured: boolean;
-  /** Measurable results, e.g. "Cut load time by 40%". */
+  /** The single headline number shown large on the project page. */
+  heroMetric: string;
+  /** Measurable results. */
   highlights: readonly string[];
 }
 
@@ -51,11 +58,10 @@ export interface SkillGroup {
 export interface Experience {
   company: string;
   role: string;
-  /** Free-form date label, e.g. "Jan 2024". */
+  /** Free-form date label, e.g. "September 2026". */
   start: string;
   end: string | "Present";
   location: string;
-  summary: string;
   highlights: readonly string[];
 }
 
@@ -66,4 +72,8 @@ export interface Education {
   end: string;
   location: string;
   details?: string;
+}
+
+export interface Achievement {
+  text: string;
 }

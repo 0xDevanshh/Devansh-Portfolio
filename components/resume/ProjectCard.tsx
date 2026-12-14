@@ -10,11 +10,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import ProjectCover from "@/components/projects/ProjectCover";
 import type { Project } from "@/content/types";
 
 export default function ProjectCard({ project }: { project: Project }) {
   return (
-    <Card className="h-full break-inside-avoid">
+    <Card className="h-full break-inside-avoid pt-0">
+      <ProjectCover project={project} caption={project.heroMetric} className="rounded-none" />
       <CardHeader>
         <CardTitle>
           <h3>{project.title}</h3>

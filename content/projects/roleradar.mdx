@@ -1,0 +1,28 @@
+## Problem
+
+RoleRadar is a job-intelligence pipeline that gives **cited RAG answers** over **873 real job postings**. Every answer carries numbered citations back to the postings.
+
+## Approach
+
+- Ingested **873 postings from 183 companies** through the Greenhouse and RemoteOK APIs.
+- Extracted skills with **Claude Haiku** into **8,500+ embeddings** stored in PostgreSQL + pgvector.
+- Built RAG job Q&A that answers with **numbered citations**.
+
+## Architecture
+
+- **Data:** PostgreSQL with pgvector, accessed through Prisma.
+- **AI:** the Claude API (Claude Haiku for skill extraction).
+- **Performance:** a Redis cache in front of analytics, plus rate limiting on **21 endpoints**.
+- **App:** TypeScript and Next.js.
+
+## Evaluation & Results
+
+- In a **35-question known-answer eval**, all **19 citations were correct**.
+- Median analytics latency cut from **277 ms to 2.8 ms** with the Redis cache.
+
+## What I'd do next
+
+These are future ideas, not built yet:
+
+- Add more job sources beyond Greenhouse and RemoteOK.
+- Grow the known-answer eval as the dataset grows.

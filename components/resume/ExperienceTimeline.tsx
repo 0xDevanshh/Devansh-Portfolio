@@ -25,7 +25,6 @@ export default function ExperienceTimeline({
             </p>
           </div>
           <p className="text-sm text-muted-foreground">{item.location}</p>
-          <p className="mt-2 leading-7">{item.summary}</p>
           <ul className="mt-2 ml-5 list-disc space-y-1 text-sm text-muted-foreground">
             {item.highlights.map((highlight) => (
               <li key={highlight}>{highlight}</li>

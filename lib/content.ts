@@ -1,10 +1,12 @@
 // The ONLY way pages and the 3D world read content. Never import from /content directly.
 import type { ComponentType } from "react";
+import { achievements } from "@/content/achievements";
 import { education, experience } from "@/content/experience";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { skills } from "@/content/skills";
 import type {
+  Achievement,
   Education,
   Experience,
   Profile,
@@ -38,6 +40,10 @@ export function getExperience(): readonly Experience[] {
 
 export function getEducation(): readonly Education[] {
   return education;
+}
+
+export function getAchievements(): readonly Achievement[] {
+  return achievements;
 }
 
 /** Loads the MDX case study for a project, or undefined if the slug is unknown. */

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  AtSign,
   Box,
   Briefcase,
   Code,
@@ -18,7 +17,6 @@ const socialIcons: Record<SocialKind, LucideIcon> = {
   email: Mail,
   github: Code,
   linkedin: Briefcase,
-  x: AtSign,
 };
 
 export default function ResumeHeader({ profile }: { profile: Profile }) {
@@ -32,7 +30,7 @@ export default function ResumeHeader({ profile }: { profile: Profile }) {
           </Link>
         </Button>
         <Button asChild size="sm">
-          <a href={profile.resumeUrl} download>
+          <a href={profile.resumeUrl} download={profile.resumeFileName}>
             <Download aria-hidden />
             Download CV
           </a>
@@ -47,7 +45,11 @@ export default function ResumeHeader({ profile }: { profile: Profile }) {
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
           {profile.name}
         </h1>
-        <p className="text-xl text-muted-foreground">{profile.role}</p>
+        <p className="text-xl text-muted-foreground">
+          {profile.role}
+          <span className="text-muted-foreground/60"> · </span>
+          {profile.specialties}
+        </p>
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <MapPin className="size-4" aria-hidden />
           {profile.location}

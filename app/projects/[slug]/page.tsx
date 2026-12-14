@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Code, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import ProjectCover from "@/components/projects/ProjectCover";
 import { Separator } from "@/components/ui/separator";
 import {
   getProjectBySlug,
@@ -55,6 +56,7 @@ export default async function ProjectPage({
 
       <main className="flex flex-col gap-8">
         <header className="flex flex-col gap-4">
+          <ProjectCover project={project} priority className="mb-2" />
           <p className="text-sm text-muted-foreground">
             {project.year} · {project.role}
           </p>
@@ -62,8 +64,16 @@ export default async function ProjectPage({
             {project.title}
           </h1>
           <p className="text-lg leading-8 text-muted-foreground">
-            {project.description}
+            {project.summary}
           </p>
+          <div className="my-2 flex flex-col gap-1">
+            <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+              Headline result
+            </p>
+            <p className="text-5xl font-semibold tracking-tight tabular-nums">
+              {project.heroMetric}
+            </p>
+          </div>
           <ul className="flex flex-wrap gap-1.5" aria-label="Tech stack">
             {project.tech.map((tech) => (
               <li key={tech}>
@@ -76,7 +86,7 @@ export default async function ProjectPage({
               <Button asChild size="sm">
                 <a href={project.links.live} target="_blank" rel="noreferrer">
                   <ExternalLink aria-hidden />
-                  Live site
+                  Live
                 </a>
               </Button>
             )}
@@ -84,7 +94,7 @@ export default async function ProjectPage({
               <Button asChild size="sm" variant="outline">
                 <a href={project.links.github} target="_blank" rel="noreferrer">
                   <Code aria-hidden />
-                  Source code
+                  GitHub
                 </a>
               </Button>
             )}
