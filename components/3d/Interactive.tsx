@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { Html, useCursor } from "@react-three/drei";
+import { useCursor } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
 import { Color, Mesh, MeshStandardMaterial, type Group, type Object3D } from "three";
 import { useWorldStore } from "@/lib/store";
-import { getView, HOME_VIEW, type Vec3, type ViewId } from "@/lib/views";
+import { HOME_VIEW, type ViewId } from "@/lib/views";
 
 const HOVER_TINT = new Color("#ffb36b");
 const HOVER_INTENSITY = 0.35;
@@ -27,22 +27,22 @@ interface SavedEmissive {
 }
 
 /**
- * Makes a room object a navigation target: hover highlight, pointer cursor,
- * a floating label, and click-to-navigate. Active only in the home view.
+ * Makes a room object a navigation target: hover highlight, pointer cursor and
+ * click-to-navigate. Active only in the home view. The always-visible numbered
+ * label lives in <Hotspots>, driven by lib/views.ts.
  */
 export default function Interactive({
   viewId,
-  labelPosition,
   children,
 }: {
   viewId: ViewId;
-  /** Where the floating label sits, relative to this group. */
-  labelPosition: Vec3;
   children: ReactNode;
 }) {
   const group = useRef<Group>(null);
   const saved = useRef<SavedEmissive[]>([]);
-  const isHome = useWorldStore((state) => state.currentView === HOME_VIEW);
+  const isHome = useWorldStore(
+    (state) => state.currentView === HOME_VIEW && state.hasEntered,
+  );
   const hovered = useWorldStore((state) => state.hoveredObject === viewId);
   const setHovered = useWorldStore((state) => state.setHovered);
   const setView = useWorldStore((state) => state.setView);
@@ -102,13 +102,6 @@ export default function Interactive({
       onClick={onClick}
     >
       {children}
-      {active && (
-        <Html position={labelPosition as [number, number, number]} center zIndexRange={[20, 0]}>
-          <div className="pointer-events-none rounded-md bg-foreground px-3 py-1.5 text-xs font-medium whitespace-nowrap text-background shadow-md">
-            {getView(viewId).label}
-          </div>
-        </Html>
-      )}
     </group>
   );
 }

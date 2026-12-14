@@ -3,7 +3,7 @@ export const PALETTE = {
   night: "#0b1020",
   wall: "#cdbfa6",
   wallTrim: "#a8987c",
-  floor: "#6b4429",
+  floor: "#5e3c25", // seams between the planks
   wood: "#8b5a3c",
   woodDark: "#5a3822",
   woodLight: "#a87650",

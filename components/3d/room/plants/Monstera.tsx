@@ -46,7 +46,10 @@ function Leaf({ leaf, index }: { leaf: (typeof LEAVES)[number]; index: number })
 }
 
 /** Big monstera-style floor plant in a pot. Local origin: floor, centre. */
-export default function Monstera(props: { position?: [number, number, number] }) {
+export default function Monstera(props: {
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+}) {
   return (
     <group {...props}>
       <mesh position={[0, 0.22, 0]} castShadow>

@@ -23,7 +23,7 @@ export default function ViewUrlSync() {
   // React only to URL changes; Next updates useSearchParams in a transition after
   // pushState, so comparing against store state here would bounce the view back.
   useEffect(() => {
-    useWorldStore.getState().setView(viewFromParam(viewParam));
+    useWorldStore.getState().setView(viewFromParam(viewParam), "url");
   }, [viewParam]);
 
   // Store → URL: push a history entry whenever navigation changes the view.

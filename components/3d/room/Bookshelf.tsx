@@ -92,6 +92,21 @@ export default function Bookshelf(props: {
         </RoundedBox>
       ))}
 
+      {/* Warm LED strips under each upper shelf, so the book colors read at night */}
+      {SHELF_Y.slice(1).map((y) => (
+        <mesh key={y} position={[0, y - 0.024, DEPTH / 2 - 0.04]}>
+          <boxGeometry args={[WIDTH - SIDE * 2 - 0.06, 0.008, 0.012]} />
+          <meshStandardMaterial
+            color="#2a1a0c"
+            emissive="#ffb36b"
+            emissiveIntensity={2.2}
+            toneMapped={false}
+          />
+        </mesh>
+      ))}
+      {/* One small light for all strips (extra point lights cost on every material) */}
+      <pointLight position={[0, 1.0, 0.45]} color="#ffc684" intensity={1.2} distance={2.2} decay={2} />
+
       {/* All books in one draw call */}
       <Instances limit={books.length} castShadow>
         <boxGeometry />

@@ -1,4 +1,5 @@
 import { RoundedBox } from "@react-three/drei";
+import MonitorScreen from "./MonitorScreen";
 import { PALETTE } from "./palette";
 
 const WIDTH = 1.8;
@@ -53,7 +54,8 @@ export default function Desk(props: { position?: [number, number, number] }) {
       <Monitor position={[0, DESK_HEIGHT, -0.18]} />
       <Keyboard position={[-0.05, DESK_HEIGHT + 0.012, 0.18]} />
       <Mouse position={[0.48, DESK_HEIGHT + 0.012, 0.2]} />
-      <Headset position={[-0.68, DESK_HEIGHT, 0.12]} />
+      {/* Kept left of the sight lines to the monitor's corner. */}
+      <Headset position={[-0.82, DESK_HEIGHT, 0]} />
     </group>
   );
 }
@@ -80,23 +82,7 @@ function Monitor(props: { position: [number, number, number] }) {
       >
         <meshStandardMaterial color={PALETTE.black} roughness={0.4} />
       </RoundedBox>
-      {/* Screen (emissive) */}
-      <mesh position={[0, 0.45, 0.021]}>
-        <planeGeometry args={[1.28, 0.5]} />
-        <meshStandardMaterial
-          color="#05121a"
-          emissive={PALETTE.cyan}
-          emissiveIntensity={0.9}
-          toneMapped={false}
-        />
-      </mesh>
-      {/* A few faint "code lines" so the screen doesn't read as a flat slab */}
-      {[0.12, 0.06, 0, -0.06, -0.12].map((y, i) => (
-        <mesh key={y} position={[-0.3 + (i % 2) * 0.08, 0.45 + y, 0.022]}>
-          <planeGeometry args={[0.5 - i * 0.05, 0.018]} />
-          <meshBasicMaterial color="#c9f6ff" transparent opacity={0.55} toneMapped={false} />
-        </mesh>
-      ))}
+      <MonitorScreen position={[0, 0.45, 0.021]} />
     </group>
   );
 }

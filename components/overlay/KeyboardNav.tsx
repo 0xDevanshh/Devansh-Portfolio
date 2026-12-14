@@ -12,14 +12,15 @@ function isTyping(target: EventTarget | null) {
   );
 }
 
-/** ←/→ cycle views, 1–5 jump, Esc returns home. */
+/** ←/→ cycle views, 0–4 jump (0 = home), Esc returns home. Active after entering. */
 export default function KeyboardNav() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
       if (isTyping(event.target)) return;
 
-      const { currentView, setView } = useWorldStore.getState();
+      const { currentView, setView, hasEntered } = useWorldStore.getState();
+      if (!hasEntered) return;
       const index = VIEW_ORDER.indexOf(currentView);
 
       if (event.key === "ArrowRight" || event.key === "ArrowLeft") {

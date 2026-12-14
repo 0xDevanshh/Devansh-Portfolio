@@ -8,17 +8,17 @@ export default function OverlayActions() {
   const { resumeUrl, resumeFileName } = getProfile();
 
   return (
-    <div className="absolute top-4 right-4 z-10 flex gap-2">
-      <Button asChild size="sm">
-        <Link href="/resume">
+    <div className="absolute top-3 right-3 z-10 flex gap-2 sm:top-4 sm:right-4">
+      <Button asChild size="sm" className="max-sm:size-8 max-sm:px-0">
+        <Link href="/resume" aria-label="Quick view (2D resume)">
           <FileText aria-hidden />
-          Quick view
+          <span className="hidden sm:inline">Quick view</span>
         </Link>
       </Button>
-      <Button asChild size="sm" variant="secondary">
-        <a href={resumeUrl} download={resumeFileName}>
+      <Button asChild size="sm" variant="secondary" className="max-sm:size-8 max-sm:px-0">
+        <a href={resumeUrl} download={resumeFileName} aria-label="Download CV (PDF)">
           <Download aria-hidden />
-          Download CV
+          <span className="hidden sm:inline">Download CV</span>
         </a>
       </Button>
     </div>
