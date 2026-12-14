@@ -1,37 +1,27 @@
 "use client";
 
-import { useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
-import type { Mesh } from "three";
+import { Canvas } from "@react-three/fiber";
+import { ACESFilmicToneMapping, SRGBColorSpace } from "three";
+import { getView, HOME_VIEW } from "@/lib/views";
+import Scene from "./Scene";
 
-// TEMPORARY smoke test for Phase 1 — replaced by the real room in a later phase.
+const home = getView(HOME_VIEW);
 
-function SpinningBox() {
-  const mesh = useRef<Mesh>(null);
-
-  useFrame((_, delta) => {
-    if (!mesh.current) return;
-    mesh.current.rotation.x += delta * 0.3;
-    mesh.current.rotation.y += delta * 0.5;
-  });
-
-  return (
-    <mesh ref={mesh}>
-      <boxGeometry args={[1.5, 1.5, 1.5]} />
-      <meshStandardMaterial color="#6366f1" />
-    </mesh>
-  );
-}
-
+/** The fullscreen 3D world. Loaded client-only via ExperienceLoader. */
 export default function Experience() {
   return (
     // Canvas fills its parent (100% × 100%); the page's <main> is h-dvh.
-    <Canvas camera={{ position: [3, 2, 4], fov: 50 }} dpr={[1, 2]}>
-      <ambientLight intensity={0.4} />
-      <directionalLight position={[5, 5, 5]} intensity={1.5} />
-      <SpinningBox />
-      <OrbitControls enableDamping />
+    <Canvas
+      shadows
+      dpr={[1, 2]}
+      gl={{
+        antialias: true,
+        toneMapping: ACESFilmicToneMapping,
+        outputColorSpace: SRGBColorSpace,
+      }}
+      camera={{ position: [...home.position], fov: 45, near: 0.05, far: 60 }}
+    >
+      <Scene />
     </Canvas>
   );
 }
