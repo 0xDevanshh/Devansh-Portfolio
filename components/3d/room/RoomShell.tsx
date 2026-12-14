@@ -5,10 +5,18 @@ import { Instance, Instances } from "@react-three/drei";
 import { PALETTE } from "./palette";
 import { seededRandom } from "./useSway";
 
-const SIZE = 6;
-const HEIGHT = 3;
+/**
+ * The open corner room: back wall at z = minZ, left wall at x = minX. Sized to the
+ * furniture (no empty front floor), so the home view frames the objects tightly.
+ */
+export const ROOM_BOUNDS = { minX: -3, maxX: 2.3, minZ: -3, maxZ: 1.7, height: 3 } as const;
+
+const { minX, maxX, minZ, maxZ, height: HEIGHT } = ROOM_BOUNDS;
+const WIDTH = maxX - minX;
+const DEPTH = maxZ - minZ;
+const CENTER_X = (minX + maxX) / 2;
+const CENTER_Z = (minZ + maxZ) / 2;
 const THICKNESS = 0.1;
-const HALF = SIZE / 2;
 
 const PLANK_WIDTH = 0.5;
 const PLANK_COLORS = ["#8a5a3a", "#93613f", "#80522f", "#9b6a45", "#875735"];
@@ -17,15 +25,19 @@ const PLANK_COLORS = ["#8a5a3a", "#93613f", "#80522f", "#9b6a45", "#875735"];
 function usePlanks() {
   return useMemo(() => {
     const random = seededRandom(11);
-    const planks: { position: [number, number, number]; length: number; color: string }[] = [];
-    for (let column = 0; column < SIZE / PLANK_WIDTH; column++) {
-      let z = -HALF - random() * 1.2; // stagger the joints per column
-      while (z < HALF) {
+    const planks: { position: [number, number, number]; width: number; length: number; color: string }[] = [];
+    const columns = Math.ceil(WIDTH / PLANK_WIDTH);
+    for (let column = 0; column < columns; column++) {
+      const left = minX + PLANK_WIDTH * column;
+      const width = Math.min(PLANK_WIDTH, maxX - left);
+      let z = minZ - random() * 1.2; // stagger the joints per column
+      while (z < maxZ) {
         const length = 1.1 + random() * 0.9;
-        const start = Math.max(z, -HALF);
-        const end = Math.min(z + length, HALF);
+        const start = Math.max(z, minZ);
+        const end = Math.min(z + length, maxZ);
         planks.push({
-          position: [-HALF + PLANK_WIDTH * (column + 0.5), 0.004, (start + end) / 2],
+          position: [left + width / 2, 0.004, (start + end) / 2],
+          width,
           length: end - start - 0.012,
           color: PLANK_COLORS[Math.floor(random() * PLANK_COLORS.length)],
         });
@@ -43,8 +55,8 @@ export default function RoomShell() {
   return (
     <group>
       {/* Floor */}
-      <mesh position={[0, -THICKNESS / 2, 0]} receiveShadow>
-        <boxGeometry args={[SIZE, THICKNESS, SIZE]} />
+      <mesh position={[CENTER_X, -THICKNESS / 2, CENTER_Z]} receiveShadow>
+        <boxGeometry args={[WIDTH, THICKNESS, DEPTH]} />
         <meshStandardMaterial color={PALETTE.floor} roughness={0.85} />
       </mesh>
       {/* Planks (the dark floor shows through the gaps as seams) */}
@@ -55,30 +67,30 @@ export default function RoomShell() {
           <Instance
             key={i}
             position={plank.position}
-            scale={[PLANK_WIDTH - 0.012, 0.008, plank.length]}
+            scale={[plank.width - 0.012, 0.008, plank.length]}
             color={plank.color}
           />
         ))}
       </Instances>
 
       {/* Back wall */}
-      <mesh position={[0, HEIGHT / 2, -HALF - THICKNESS / 2]} receiveShadow>
-        <boxGeometry args={[SIZE + THICKNESS * 2, HEIGHT, THICKNESS]} />
+      <mesh position={[CENTER_X - THICKNESS / 2, HEIGHT / 2, minZ - THICKNESS / 2]} receiveShadow>
+        <boxGeometry args={[WIDTH + THICKNESS, HEIGHT, THICKNESS]} />
         <meshStandardMaterial color={PALETTE.wall} roughness={0.95} />
       </mesh>
       {/* Left wall */}
-      <mesh position={[-HALF - THICKNESS / 2, HEIGHT / 2, 0]} receiveShadow>
-        <boxGeometry args={[THICKNESS, HEIGHT, SIZE]} />
+      <mesh position={[minX - THICKNESS / 2, HEIGHT / 2, CENTER_Z]} receiveShadow>
+        <boxGeometry args={[THICKNESS, HEIGHT, DEPTH]} />
         <meshStandardMaterial color={PALETTE.wall} roughness={0.95} />
       </mesh>
 
       {/* Baseboards */}
-      <mesh position={[0, 0.06, -HALF + 0.015]}>
-        <boxGeometry args={[SIZE, 0.12, 0.03]} />
+      <mesh position={[CENTER_X, 0.06, minZ + 0.015]}>
+        <boxGeometry args={[WIDTH, 0.12, 0.03]} />
         <meshStandardMaterial color={PALETTE.wallTrim} />
       </mesh>
-      <mesh position={[-HALF + 0.015, 0.06, 0]}>
-        <boxGeometry args={[0.03, 0.12, SIZE]} />
+      <mesh position={[minX + 0.015, 0.06, CENTER_Z]}>
+        <boxGeometry args={[0.03, 0.12, DEPTH]} />
         <meshStandardMaterial color={PALETTE.wallTrim} />
       </mesh>
     </group>

@@ -23,10 +23,13 @@ export type ViewId = "home" | "projects" | "skills" | "about" | "contact";
 export type RoomObjectId = "room" | "desk" | "bookshelf" | "corkboard" | "phone";
 
 export interface Hotspot {
-  /** World position of the beacon. */
+  /** World position of the beacon: the top edge of the object. */
   position: Vec3;
-  /** Which side of the beacon the label sits on. */
-  side: "top" | "left" | "right";
+  /**
+   * Screen offset (px) from the beacon to the label, drawn as a thin leader line.
+   * dy < 0 is up. The label sits above the line's end (left-aligned when dx > 0).
+   */
+  leader: { dx: number; dy: number };
 }
 
 export interface ViewConfig {
@@ -55,16 +58,27 @@ export const isDesktop = (viewport: Viewport) => viewport.width >= 768;
 /** Bottom space reserved for the nav dock. */
 const DOCK = 110;
 
-/** Room silhouette: floor corners + tops of the two walls (no empty air in front). */
+/**
+ * The furniture cluster (not the whole room): floor lamp and corkboard on the left,
+ * fairy lights along the top of the back wall, the PC and chair on the right, the rug
+ * in front. Bare wall ends and the empty front floor crop off-screen, so the furniture
+ * fills the view. Room bounds: components/3d/room/RoomShell.tsx.
+ */
 const ROOM_POINTS: Vec3[] = [
-  [-3.1, -0.1, -3.1],
-  [3, -0.1, -3.1],
-  [3, -0.1, 3],
-  [-3.1, -0.1, 3],
-  [-3.1, 3, -3.1],
-  [3, 3, -3.1],
-  [-3.1, 3, 3],
+  [-2.84, 0, 1.72], // floor lamp base
+  [-2.84, 1.75, 1.72], // floor lamp shade
+  [-2.97, 2.4, 1.29], // corkboard, top front corner
+  [-2.97, 2.9, -3], // fairy lights, left end
+  [-3, 0, -3], // back-left floor corner
+  [2.2, 2.9, -3], // fairy lights, right end
+  [2.27, 0, -2.49], // PC, front-right foot
+  [2.27, 0.5, -2.71], // PC, top
+  [2.32, 0, -0.88], // chair footprint
+  [1.8, 0, 0.3], // rug, front
 ];
+
+/** Desktop hero card: left-4 (16px) + 340px wide + a 12px gap. */
+const HERO_CARD_EDGE = 16 + 340 + 12;
 
 /** The live projects app's CSS layout width and body text size (components/sections/ProjectsApp). */
 export const MONITOR_PX_WIDTH = 960;
@@ -117,16 +131,16 @@ export const VIEWS: readonly ViewConfig[] = [
     shortcut: "0",
     object: "room",
     points: ROOM_POINTS,
-    azimuth: 42,
+    azimuth: 45,
     polar: 64,
     insets: (viewport) =>
       isDesktop(viewport)
         ? {
-            top: 72,
-            right: viewport.width * 0.05,
-            bottom: DOCK,
-            // Keep the hero card (top-left, ~340px) clear of the room.
-            left: Math.min(392, viewport.width * 0.4),
+            top: 64,
+            right: viewport.width * 0.03,
+            bottom: DOCK - 10,
+            // The room fills the free space to the right of the hero card.
+            left: Math.min(HERO_CARD_EDGE, viewport.width * 0.4),
           }
         : {
             top: 104,
@@ -146,7 +160,7 @@ export const VIEWS: readonly ViewConfig[] = [
     polar: 87,
     insets: (viewport) => (projectsOnMonitor(viewport) ? monitorInsets(viewport) : panelInsets(viewport)),
     hint: "My 3 best projects. Each has a live demo and a case study.",
-    hotspot: { position: [0.9, 1.76, -2.73], side: "top" },
+    hotspot: { position: [0.9, 1.66, -2.73], leader: { dx: 0, dy: -34 } },
   },
   {
     id: "skills",
@@ -158,20 +172,20 @@ export const VIEWS: readonly ViewConfig[] = [
     polar: 86,
     insets: panelInsets,
     hint: "The tools I build with, grouped by area.",
-    hotspot: { position: [-2.75, 2.18, -1.4], side: "top" },
+    hotspot: { position: [-2.75, 2.02, -1.4], leader: { dx: 0, dy: -44 } },
   },
   {
     id: "about",
     label: "About",
     shortcut: "3",
     object: "corkboard",
-    // The enlarged corkboard (2.0 × 1.3 m, frame included).
-    points: boxCorners([-2.99, 1.01, 0.06], [-2.93, 2.39, 2.14]),
+    // The corkboard (2.0 × 1.3 m, frame included).
+    points: boxCorners([-2.99, 1.01, -0.79], [-2.93, 2.39, 1.29]),
     azimuth: 90,
     polar: 88,
     insets: panelInsets,
     hint: "Who I am, how I work, and what I'm doing now.",
-    hotspot: { position: [-2.95, 2.52, 1.1], side: "top" },
+    hotspot: { position: [-2.95, 2.4, 0.25], leader: { dx: 0, dy: -34 } },
   },
   {
     id: "contact",
@@ -185,7 +199,7 @@ export const VIEWS: readonly ViewConfig[] = [
     polar: 77,
     insets: panelInsets,
     hint: "The fastest ways to reach me.",
-    hotspot: { position: [1.74, 1.02, -2.4], side: "right" },
+    hotspot: { position: [1.7, 0.96, -2.4], leader: { dx: 60, dy: -60 } },
   },
 ];
 

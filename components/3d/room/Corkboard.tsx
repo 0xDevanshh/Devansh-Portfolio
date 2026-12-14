@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Object3D } from "three";
 import { RoundedBox } from "@react-three/drei";
 import { useWorldStore } from "@/lib/store";
 import { PALETTE } from "./palette";
@@ -39,9 +40,37 @@ export default function Corkboard({
 }) {
   const aboutActive = useWorldStore((state) => state.currentView === "about");
   const showMeshes = !(aboutActive && notes);
+  // Where the picture light points: the middle of the board.
+  const [lightTarget] = useState(() => new Object3D());
 
   return (
     <group {...props}>
+      {/* Brass picture light above the board: a warm pool that keeps it readable at night */}
+      <group position={[0, HEIGHT / 2 + 0.1, 0]}>
+        <mesh position={[0, 0, 0.07]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.008, 0.008, 0.14, 8]} />
+          <meshStandardMaterial color="#b8893a" metalness={0.7} roughness={0.35} />
+        </mesh>
+        <mesh position={[0, -0.01, 0.15]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.03, 0.03, 0.7, 16, 1, false, 0, Math.PI]} />
+          <meshStandardMaterial color="#b8893a" metalness={0.7} roughness={0.35} side={2} />
+        </mesh>
+        <mesh position={[0, -0.025, 0.15]}>
+          <boxGeometry args={[0.66, 0.006, 0.03]} />
+          <meshBasicMaterial color="#ffe1b0" toneMapped={false} />
+        </mesh>
+        <spotLight
+          position={[0, -0.03, 0.16]}
+          target={lightTarget}
+          color="#ffc684"
+          intensity={4}
+          distance={2.6}
+          angle={1}
+          penumbra={0.85}
+          decay={2}
+        />
+      </group>
+      <primitive object={lightTarget} position={[0, -0.25, 0]} />
       {/* Frame */}
       <RoundedBox args={[WIDTH + 0.08, HEIGHT + 0.08, 0.04]} radius={0.015} smoothness={2} castShadow>
         <meshStandardMaterial color={PALETTE.woodLight} roughness={0.7} />

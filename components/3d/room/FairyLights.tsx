@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { Instance, Instances } from "@react-three/drei";
 import { CatmullRomCurve3, TubeGeometry, Vector3 } from "three";
+import { ROOM_BOUNDS } from "./RoomShell";
 
 const BULB_COLORS = ["#ffcf8a", "#ffb36b", "#ffe6b8", "#ff9f6b"];
 const BULBS = 34;
@@ -11,7 +12,7 @@ const BULBS = 34;
 export default function FairyLights() {
   const { wire, bulbs } = useMemo(() => {
     // Three swags between hooks along the back wall.
-    const hooks = [-2.9, -0.95, 1.0, 2.9];
+    const hooks = [ROOM_BOUNDS.minX + 0.1, -1.2, 0.5, ROOM_BOUNDS.maxX - 0.1];
     const points: Vector3[] = [];
     for (let i = 0; i < hooks.length - 1; i++) {
       const a = hooks[i];
@@ -48,7 +49,7 @@ export default function FairyLights() {
       </Instances>
       {/* Faint warm glow spread along the string */}
       <pointLight position={[-1.5, 2.55, -2.6]} color="#ffcf8a" intensity={0.8} distance={3} decay={2} />
-      <pointLight position={[1.6, 2.55, -2.6]} color="#ffcf8a" intensity={0.8} distance={3} decay={2} />
+      <pointLight position={[1.2, 2.55, -2.6]} color="#ffcf8a" intensity={0.8} distance={3} decay={2} />
     </group>
   );
 }

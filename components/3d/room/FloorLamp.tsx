@@ -20,7 +20,7 @@ export default function FloorLamp(props: { position?: [number, number, number] }
         <meshStandardMaterial
           color="#f3e2c2"
           emissive="#ffb36b"
-          emissiveIntensity={0.55}
+          emissiveIntensity={0.75}
           side={2}
           roughness={0.9}
         />
@@ -33,8 +33,8 @@ export default function FloorLamp(props: { position?: [number, number, number] }
       <pointLight
         position={[0.12, 1.35, 0]}
         color="#ffb36b"
-        intensity={3.5}
-        distance={5}
+        intensity={4.2}
+        distance={4.5}
         decay={2}
       />
     </group>

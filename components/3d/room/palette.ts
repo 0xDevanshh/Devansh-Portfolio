@@ -1,7 +1,7 @@
 // Shared night-time palette for the room. Only moonlight and the monitor are cool colors.
 export const PALETTE = {
   night: "#0b1020",
-  wall: "#cdbfa6",
+  wall: "#c2b08f",
   wallTrim: "#a8987c",
   floor: "#5e3c25", // seams between the planks
   wood: "#8b5a3c",

@@ -1,31 +1,23 @@
 import { PALETTE } from "./room/palette";
 
 /**
- * Night-time lighting. Warm key lights live with their objects:
+ * Night-time lighting: a very low fill so corners and upper walls fall into warm
+ * shadow, and light comes in pools from the objects that own it:
  * - desk lamp (room/DeskLamp.tsx): the only shadow caster
- * - floor lamp (room/FloorLamp.tsx): lifts the left corner
- * - bookshelf LED strips (room/Bookshelf.tsx)
- * - fairy lights (room/FairyLights.tsx)
+ * - floor lamp (room/FloorLamp.tsx) and the corkboard picture light (room/Corkboard.tsx)
+ * - bookshelf LED strips (room/Bookshelf.tsx), fairy lights (room/FairyLights.tsx)
+ * - RGB accents: monitor bias light (room/Desk.tsx) and the PC (room/GamingPC.tsx)
+ * - cool moonlight through the window (below) and its floor patch (room/MoonPatch.tsx)
  */
 export default function Lights() {
   return (
     <>
-      {/* Low navy fill so shadows read as deep blue, not black */}
-      <ambientLight color="#3b4a7a" intensity={0.35} />
-      {/* Low warm sky/ground bounce so every surface stays readable */}
-      <hemisphereLight color="#ffd9b0" groundColor="#3a2418" intensity={0.45} />
-
-      {/* Gentle cool moonlight falling in through the window */}
-      <directionalLight position={[-1.4, 2.8, -4.5]} color={PALETTE.moon} intensity={0.45} />
-
-      {/* Soft cyan spill from the monitor onto the desk and back wall */}
-      <pointLight
-        position={[0.9, 1.25, -2.4]}
-        color={PALETTE.cyan}
-        intensity={0.9}
-        distance={2.4}
-        decay={2}
-      />
+      {/* Very low navy fill: shadows read as deep blue, never pure black */}
+      <ambientLight color="#3b4a7a" intensity={0.14} />
+      {/* Faint warm bounce */}
+      <hemisphereLight color="#ffd9b0" groundColor="#3a2418" intensity={0.12} />
+      {/* Cool moonlight falling in through the window */}
+      <directionalLight position={[-1.4, 2.8, -4.5]} color={PALETTE.moon} intensity={0.6} />
     </>
   );
 }

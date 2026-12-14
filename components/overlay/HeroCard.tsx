@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { FileText, Monitor, Play } from "lucide-react";
+import { Monitor, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
@@ -66,12 +65,6 @@ export default function HeroCard({ name, role, availability, tagline }: HeroCard
           <Button size="sm" variant="secondary" onClick={startTour}>
             <Play aria-hidden />
             Take the tour
-          </Button>
-          <Button size="sm" variant="ghost" asChild>
-            <Link href="/resume">
-              <FileText aria-hidden />
-              Quick view
-            </Link>
           </Button>
         </CardFooter>
       </Card>
